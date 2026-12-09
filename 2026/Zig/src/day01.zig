@@ -74,33 +74,14 @@ fn solve_part_two(data: []const u8, allocator: std.mem.Allocator) !usize {
     return product;
 }
 
-pub fn main(init: std.process.Init) !void {
+pub fn main() !void {
     const allocator = std.heap.page_allocator;
 
-    const test_file = try std.Io.Dir.cwd().openFile(init.io, "./input/day_1.test", .{});
-    defer test_file.close(init.io);
+    const test_file = @embedFile("./input/day_1.test");
+    const prod_file = @embedFile("./input/day_1.prod");
 
-    const prod_file = try std.Io.Dir.cwd().openFile(init.io, "./input/day_1.prod", .{});
-    defer prod_file.close(init.io);
-
-    var test_buffer: [4096]u8 = undefined;
-    var test_reader = test_file.reader(init.io, &test_buffer);
-    const test_data = try test_reader.interface.allocRemaining(
-        allocator,
-        .limited(1024 * 1024),
-    );
-    defer allocator.free(test_data);
-
-    var prod_buffer: [4096]u8 = undefined;
-    var prod_reader = prod_file.reader(init.io, &prod_buffer);
-    const prod_data = try prod_reader.interface.allocRemaining(
-        allocator,
-        .limited(1024 * 1024),
-    );
-    defer allocator.free(prod_data);
-
-    std.debug.print("part_1 test: {}\n", .{try solve_part_one(test_data, allocator)});
-    std.debug.print("part_1 prod: {}\n", .{try solve_part_one(prod_data, allocator)});
-    std.debug.print("part_2 test {}\n", .{try solve_part_two(test_data, allocator)});
-    std.debug.print("part_2 prod {}\n", .{try solve_part_two(prod_data, allocator)});
+    std.debug.print("part_1 test: {}\n", .{try solve_part_one(test_file, allocator)});
+    std.debug.print("part_1 prod: {}\n", .{try solve_part_one(prod_file, allocator)});
+    std.debug.print("part_2 test {}\n", .{try solve_part_two(test_file, allocator)});
+    std.debug.print("part_2 prod {}\n", .{try solve_part_two(prod_file, allocator)});
 }

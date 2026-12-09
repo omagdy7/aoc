@@ -38,5 +38,14 @@ pub fn build(b: *std.Build) void {
             b.fmt("Run day {d:0>2}", .{day}),
         );
         run_step.dependOn(&run_cmd.step);
+
+        // Also accept the unpadded form, e.g. `zig build run-day1`.
+        if (day < 10) {
+            const alias_step = b.step(
+                b.fmt("run-day{d}", .{day}),
+                b.fmt("Run day {d:0>2}", .{day}),
+            );
+            alias_step.dependOn(&run_cmd.step);
+        }
     }
 }
