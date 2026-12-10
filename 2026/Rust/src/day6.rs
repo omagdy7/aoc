@@ -1,23 +1,103 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
+use std::collections::HashSet;
+use std::collections::VecDeque;
 
-fn solve_part_one(data: &str) -> usize {
-    let mut freq_map: BTreeMap<&str, usize> = BTreeMap::new();
-    for line in data.lines() {
-        let (from, tos) = line.split_once('-').unwrap();
-        let targets: Vec<&str> = tos.split(',').collect();
-        for target in targets {
-            let new_val: usize = freq_map.get(&from).unwrap_or(&0) + 1;
-            freq_map.insert(from, new_val);
-            freq_map.insert(target, freq_map.get(&target).unwrap_or(&0) + 1);
-        }
-    }
-    dbg!(&freq_map);
-    let best_key = freq_map.iter().max_by_key(|&(_, &v)| v).map(|(k, _)| k);
-    best_key.unwrap().parse::<usize>().unwrap()
+#[derive(Debug, Default)]
+struct LightGraph {
+    nodes: HashMap<LightId, Vec<LightId>>,
 }
 
+type LightId = usize;
+
+impl LightGraph {
+    fn new() -> Self {
+        Self::default()
+    }
+
+    fn add_node(&mut self, id: LightId) {
+        self.nodes.entry(id).or_insert_with(|| vec![]);
+    }
+
+    fn connect(&mut self, from: LightId, to: LightId) {
+        self.add_node(from);
+        self.add_node(to);
+
+        if let Some(light) = self.nodes.get_mut(&from) {
+            light.push(to);
+        }
+        if let Some(light) = self.nodes.get_mut(&to) {
+            light.push(from);
+        }
+    }
+}
+
+fn get_corners(graph: &LightGraph) -> [LightId; 4] {
+    let mut corners = [0, 0, 0, 0];
+    let mut next = 0;
+    for (key, val) in &graph.nodes {
+        if val.len() == 2 {
+            corners[next] = *key;
+            next += 1;
+        }
+    }
+    corners
+}
+
+fn bfs(start: LightId, corner: LightId, graph: &LightGraph) -> Option<usize> {
+    if start == corner {
+        return Some(0);
+    }
+
+    let mut seen = HashSet::new();
+    let mut queue = VecDeque::new();
+
+    seen.insert(start);
+    queue.push_back((start, 0usize));
+
+    while let Some((node, depth)) = queue.pop_front() {
+        if let Some(neighbours) = graph.nodes.get(&node) {
+            for &neighbour in neighbours {
+                if neighbour == corner {
+                    return Some(depth + 1);
+                }
+                if seen.insert(neighbour) {
+                    queue.push_back((neighbour, depth + 1));
+                }
+            }
+        }
+    }
+
+    None
+}
+
+fn solve_part_one(data: &str) -> usize {
+    let mut nodes = LightGraph::new();
+    for line in data.lines() {
+        let (from, targets) = line.split_once('-').unwrap();
+        let source = from.parse::<usize>().expect("should parse to usize");
+        nodes.add_node(source);
+        for target in targets
+            .split(',')
+            .map(|t| t.parse().expect("should be parsable to usize"))
+        {
+            nodes.add_node(target);
+            nodes.connect(source, target);
+        }
+    }
+    let corners = get_corners(&nodes);
+    for node in nodes.nodes.keys() {
+        let first = bfs(*node, corners[0], &nodes);
+        if corners
+            .iter()
+            .all(|corner| first == bfs(*node, *corner, &nodes))
+        {
+            return *node;
+        }
+    }
+    42
+}
 fn solve_part_two(data: &str) -> usize {
-    todo!()
+    todo!();
 }
 
 fn main() {
