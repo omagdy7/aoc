@@ -52,7 +52,6 @@ fn solve_part_one(data: &str) -> i64 {
     let mut ans: i64 = 0;
     for line in data.lines() {
         let manual = Manual::from(line);
-        dbg!(&manual);
         let mut min_steps = i64::MAX;
         for mask in 0..=(1usize << manual.buttons.len()) {
             let mut original_lights = manual.lights.clone();
@@ -73,15 +72,11 @@ fn solve_part_one(data: &str) -> i64 {
     ans
 }
 
-fn solve_part_two(data: &str) -> i64 {
-    todo!()
-}
-
 fn main() {
     let test = include_str!("../input/day_10.test");
     let prod = include_str!("../input/day_10.prod");
     println!("part_1 test: {:?}", solve_part_one(test));
-    // println!("part_1 prod: {:?}", solve_part_one(prod));
-    // println!("part_2 test: {:?}", solve_part_two(test));
-    // println!("part_2 prod: {:?}", solve_part_two(prod));
+    println!("part_1 prod: {:?}", solve_part_one(prod));
+    println!("part_2 test: {:?}", solve_part_two(test));
+    println!("part_2 prod: {:?}", solve_part_two(prod));
 }
